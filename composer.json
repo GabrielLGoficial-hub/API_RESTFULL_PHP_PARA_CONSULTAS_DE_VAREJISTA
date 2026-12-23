@@ -1,0 +1,10 @@
+{
+    "name": "gabriel/api-varejista",
+    "type": "project",
+    "require": {},
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
