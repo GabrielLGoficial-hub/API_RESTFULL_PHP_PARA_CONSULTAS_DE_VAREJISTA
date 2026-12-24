@@ -1,31 +1,42 @@
 <?php
+
+namespace App\Http;
+
 final class Router
 {
     private array $routes = [];
-    private string $httpMethod;
-    private string $uri;
 
-    public function __construct(string $httpMethod, string $uri)
+    private function add(callable $handler, string $route, string $httpMethod): void
     {
-        $this->httpMethod = $httpMethod;
-        $this->uri = $uri;
-    }
-
-    private function verifyGetRouteExists(): bool
-    {
-        return $this->httpMethod === "GET" && in_array($this->uri, self::GET_ROUTES);
-    }
-
-    private function putRoute(callable $handler, string $route):void{
         $pattern = preg_replace('/\{(\w+)\}/', '(?<$1>[^/]+)', $route);
-        $this->routes[] = "#^{$pattern}$#D";
-        
+        $this->routes[] = [$httpMethod, "#^{$pattern}$#D", $handler];
     }
 
-    public function requireProductRoute(): void
+    public function get(callable $handler, string $route): void
     {
-        if ($this->verifyGetRouteExists()) {
-            require_once __DIR__ . "/../src/controller/productController.php";
+        $this->add($handler, $route, "GET");
+    }
+
+    public function dispatch(string $httpMethod, string $uri): mixed
+    {
+        $url = parse_url($uri, PHP_URL_PATH) ?? '/';
+        $pathExists = false;
+
+        foreach ($this->routes as [$routeMethod, $pattern, $handler]) {
+            if (!preg_match($pattern, $url, $matches)) {
+                continue;
+            }
+
+            if($routeMethod === $httpMethod){
+                $params = array_filter($matches,is_string(...), ARRAY_FILTER_USE_KEY);
+                return $handler(...$params);
+            }
+
+            $pathExists = true;
         }
+
+        throw $pathExists  
+        ? new HttpException('Método não permitido', 405)
+        : new HttpException('Rota não encontrada', 404);
     }
 }
