@@ -27,16 +27,16 @@ final class Router
                 continue;
             }
 
-            if($routeMethod === $httpMethod){
-                $params = array_filter($matches,is_string(...), ARRAY_FILTER_USE_KEY);
+            if ($routeMethod === $httpMethod) {
+                $params = array_filter($matches, is_string(...), ARRAY_FILTER_USE_KEY);
                 return $handler(...$params);
             }
 
             $pathExists = true;
         }
 
-        throw $pathExists  
-        ? new HttpException('Método não permitido', 405)
-        : new HttpException('Rota não encontrada', 404);
+        throw $pathExists
+            ? new HttpException('Método não permitido', 405)
+            : new HttpException('Rota não encontrada', 404);
     }
 }
