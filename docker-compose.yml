@@ -47,6 +47,8 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Configure MYSQL_PASSWORD no arquivo .env}
     ports:
       - "8080:80"
+    volumes:
+      - .:/var/www/html
     depends_on:
       db:
         condition: service_healthy
