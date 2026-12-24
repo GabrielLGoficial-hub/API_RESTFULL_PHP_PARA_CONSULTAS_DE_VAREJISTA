@@ -32,7 +32,13 @@ services:
         condition: service_healthy
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - 'mysql --protocol=TCP --host=db --user="$${MYSQL_USER}" --password="$${MYSQL_PASSWORD}" "$${MYSQL_DATABASE}" < /migrations/001_create_produtos.sql'
+      - |
+        set -e
+        for arquivo in /migrations/*.sql; do
+          case "$$arquivo" in */000_*) continue ;; esac
+          echo "Executando $$arquivo"
+          mysql --protocol=TCP --host=db --user="$${MYSQL_USER}" --password="$${MYSQL_PASSWORD}" "$${MYSQL_DATABASE}" < "$$arquivo"
+        done
     restart: "no"
 
   app:
@@ -54,6 +60,18 @@ services:
         condition: service_healthy
       migrations:
         condition: service_completed_successfully
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    environment:
+      PMA_HOST: db
+      PMA_PORT: "3306"
+    ports:
+      - "127.0.0.1:8082:80"
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
