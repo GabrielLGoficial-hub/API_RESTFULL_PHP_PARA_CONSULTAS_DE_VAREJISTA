@@ -3,7 +3,6 @@
 namespace App\Repository;
 
 use App\Config\DataBase;
-use PDOException;
 
 final class ProductRepository
 {
