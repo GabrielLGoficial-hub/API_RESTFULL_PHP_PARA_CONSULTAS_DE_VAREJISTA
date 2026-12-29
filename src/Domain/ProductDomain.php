@@ -1,52 +1,62 @@
 <?php
+
 namespace App\Domain;
 
 final class ProductDomain
 {
-    private function filterString(string $str): ?string
+
+    private const STRING_ALOWED_SIZES = [
+        64,
+        150,
+        100
+    ];
+    private const FLOAT_ALOWED_SIZE = 10;
+
+    public function validateString(mixed $str): string|ServiceException
     {
-        $filteredStr = filter_input(INPUT_GET, $str, FILTER_SANITIZE_SPECIAL_CHARS | FILTER_SANITIZE_ADD_SLASHES | FILTER_SANITIZE_ENCODED);
-
-        return $filteredStr ? $filteredStr : null;
-    }
-
-    public function sanitizeName(string $name): ?string
-    {
-        return $this->filterString($name);
-    }
-
-    public function sanitizeSku(string $sku): ?string
-    {
-        return $this->filterString($sku);
-    }
-
-    public function sanitezeCategory(string $category): ?string
-    {
-        return $this->filterString($category);
-    }
-
-    public function sanitizeBrand(string $brand): ?string
-    {
-        return $this->filterString($brand);
-    }
-
-    public function sanitizePrice(float $price): ?float
-    {
-        $filterPrice = filter_input(INPUT_GET, $price, FILTER_VALIDATE_FLOAT);
-
-        if ($filterPrice && $filterPrice !== null) {
-            return number_format($filterPrice, 2, ".", "");
+        if (!is_string($str)) {
+            throw new ServiceException("O valor $str deve ser um texto", 400);
         }
-        return null;
+
+        $strSize = strlen($str);
+        $trustedSizeFlag = false;
+        foreach (self::STRING_ALOWED_SIZES as $alowedSizes) {
+            if ($strSize > $alowedSizes) {
+                continue;
+            }
+            $trustedSizeFlag = true;
+        }
+
+        if (!$trustedSizeFlag) {
+            throw new ServiceException("O tamanho do texto deve estar entre " . implode(" ou ", self::STRING_ALOWED_SIZES) . " caracteres...", 400);
+        }
+
+        return $str;
     }
 
-    public function sanitizePage(mixed $page): ?int
+    public function validatePrice(mixed $price): float|ServiceException
     {
-        $filteredPage = filter_input(INPUT_GET, $page, FILTER_VALIDATE_INT);
-
-        if ($filteredPage && $filteredPage !== null) {
-            return (int) $filteredPage;
+        if (!filter_var($price, FILTER_VALIDATE_FLOAT)) {
+            throw new ServiceException("O valor informado $price precisa ser um decimal", 400);
         }
-        return null;
+
+        $expl = explode(".", $price);
+        $decimalsAfter = $expl[0] ?? 0;
+        $decimalsBefore = $expl[1] ?? 0;
+
+        if (strlen($decimalsBefore) !== 2 || (strlen($decimalsAfter) + strlen($decimalsBefore)) > self::FLOAT_ALOWED_SIZE) {
+            throw new ServiceException("O preço $price precisa estar formatado corretamente com o padrão 0.00", 400);
+        }
+
+        return (float)$price;
+    }
+
+    public function validatePage(mixed $page): int|ServiceException
+    {
+        if (!filter_var($page, FILTER_VALIDATE_INT)) {
+            throw new ServiceException("O numero informado $page precisa ser inteiro...", 400);
+        }
+
+        return (int)$page;
     }
 }

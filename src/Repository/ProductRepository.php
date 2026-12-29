@@ -3,6 +3,8 @@
 namespace App\Repository;
 
 use App\Config\DataBase;
+use PDO;
+use PDOException;
 
 final class ProductRepository
 {
@@ -21,8 +23,16 @@ final class ProductRepository
 
     public function findProductData(string $sql, array $params = []): array
     {
-        $conection = $this->instace->connect();
-        $stmt = $conection->prepare($sql, $params);
-        return $stmt->fetch();
+        try {
+            $conection = $this->instace->connect();
+            $stmt = $conection->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetch();
+        } catch (PDOException $e) {
+            return [
+                'error' => "Ocorreu um erro ao realizar uma operação no banco de dados. A exceção lançada é: " . $e->getMessage(),
+                'code' => 500
+            ];
+        }
     }
 }
