@@ -17,7 +17,7 @@ final class ProductRepositoryTest extends TestCase
 
     public function testFindProductData(): void
     {
-        self::assertSame(['nome' => 'Arroz branco tipo 1 5 kg'], $this->repository->findProductData("SELECT nome FROM produtos WHERE nome = ?", ['Arroz branco tipo 1 5 kg']));
+        self::assertSame([0 => ['nome' => 'Arroz branco tipo 1 5 kg']], $this->repository->findProductData("SELECT nome FROM produtos WHERE nome = ?", ['Arroz branco tipo 1 5 kg']));
     }
 
     public function testExceptionFindProductData(): void
