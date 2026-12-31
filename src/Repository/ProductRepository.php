@@ -27,7 +27,7 @@ final class ProductRepository
             $conection = $this->instace->connect();
             $stmt = $conection->prepare($sql);
             $stmt->execute($params);
-            return $stmt->fetch();
+            return $stmt->fetchAll();
         } catch (PDOException $e) {
             return [
                 'error' => "Ocorreu um erro ao realizar uma operação no banco de dados. A exceção lançada é: " . $e->getMessage(),

@@ -18,7 +18,7 @@ final class ProductService
 
     public function listProductDataByName(array $params): array
     {
-        $name = $this->domain->validateString($params['name']) ?? "";
+        $name = $this->domain->validateString($params['nome']) ?? "";
         $perPage = $this->domain->validatePage($params['por_pagina']) ?? 20;
         $initialPage = $this->domain->validatePage($params['pagina']) ?? 1;
         $deslocamento = ($initialPage - 1) * $perPage;
@@ -27,7 +27,7 @@ final class ProductService
 
     public function listTotalOfRows(): int
     {
-        return (int)$this->repository->findProductData("SELECT COUNT(*) AS total FROM produtos WHERE ativo = 1")['total'];
+        return (int)$this->repository->findProductData("SELECT COUNT(*) AS total FROM produtos WHERE ativo = 1")[0]['total'];
     }
 
     public function listProductDataBySku(array $params): array
@@ -57,7 +57,7 @@ final class ProductService
         $initialPage = $this->domain->validatePage($params['pagina']) ?? 1;
         $deslocamento = ($initialPage - 1) * $perPage;
 
-        return $this->repository->findProductData("SELECT id,sku,nome,descricao,marca,categoria,preco,quantidade_estoque FROM produtos WHERE categoria = ? ORDER BY id ASC LIMIT ? OFFSET ?", [$brand, $perPage, $deslocamento]);
+        return $this->repository->findProductData("SELECT id,sku,nome,descricao,marca,categoria,preco,quantidade_estoque FROM produtos WHERE marca = ? ORDER BY id ASC LIMIT ? OFFSET ?", [$brand, $perPage, $deslocamento]);
     }
 
     public function listProductByPrice(array $params): array

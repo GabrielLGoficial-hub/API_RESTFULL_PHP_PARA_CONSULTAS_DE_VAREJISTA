@@ -44,7 +44,7 @@ final class ProductDomain
         $decimalsAfter = $expl[0] ?? 0;
         $decimalsBefore = $expl[1] ?? 0;
 
-        if (strlen($decimalsBefore) !== 2 || (strlen($decimalsAfter) + strlen($decimalsBefore)) > self::FLOAT_ALOWED_SIZE) {
+        if (strlen($decimalsBefore) !== 2 && strlen($decimalsBefore) !== 1 || (strlen($decimalsAfter) + strlen($decimalsBefore)) > self::FLOAT_ALOWED_SIZE) {
             throw new ServiceException("O preço $price precisa estar formatado corretamente com o padrão 0.00", 400);
         }
 
